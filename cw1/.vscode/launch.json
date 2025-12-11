@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ChocoPy parse",
+      "type": "python",
+      "request": "launch",
+      "module": "tools.choco_opt",
+      "args": [
+        "tests/parser/arithmetic-comparison-ops/associativity/associativity_plus.choc"
+      ],
+      "justMyCode": true
+    }
+  ]
+}

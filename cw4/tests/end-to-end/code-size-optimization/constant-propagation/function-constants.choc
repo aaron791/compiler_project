@@ -1,0 +1,11 @@
+# RUN: choco-opt -p all -t riscv "%s" > "%t" && riscv-interpreter "%t" | filecheck "%s"
+# RUN: python3 "%s" | filecheck "%s"
+
+def foo() -> int:
+  x: int = 5
+  y: int = 10
+  return x + y
+
+print(foo())
+
+# CHECK: 15

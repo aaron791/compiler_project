@@ -1,0 +1,122 @@
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Program Structure //////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    program           → declaration_seq stmt_seq EOF
+    declaration_seq   → declaration declaration_seq | ε
+    declaration       → func_def | var_def
+    stmt_seq          → stmt stmt_seq | ε
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Function Definition ////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    func_def          → 'def' ID '(' param_seq_opt ')' return_type_opt ':' NEWLINE INDENT func_body DEDENT
+    param_seq_opt     → param_seq | ε
+    param_seq         → param param_tail
+    param_tail        → ',' param param_tail | ε
+    param             → ID ':' types
+    return_type_opt   → '->' type | ε
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Function Body //////////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    func_body              → declaration_func_seq stmt stmt_seq
+    declaration_func_seq   → declaration_func declaration_func_seq | ε
+    declaration_func       → global_decl | var_def
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Declaration ////////////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    global_decl         → 'global' ID NEWLINE
+    var_def             → typed_var '=' literal NEWLINE
+    typed_var           → ID ':' type
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Types //////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    type              → type_name | '[' type ']'
+    type_name         → 'object' | 'int' | 'bool' | 'str'
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Literals ///////////////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    literal           → 'None' | 'True' | 'False' | INTEGER | STRING
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Statements and Blocks //////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    stmt              → simple_stmt NEWLINE
+                    | if_stmt
+                    | while_stmt
+                    | for_stmt
+
+    if_stmt           → 'if' expr ':' block elif_branch_seq else_branch_opt
+    elif_branch_seq   → elif_branch elif_branch_seq | ε
+    elif_branch       → 'elif' expr ':' block
+    else_branch_opt   → 'else' ':' block | ε
+
+    while_stmt        → 'while' expr ':' block
+
+    for_stmt          → 'for' ID 'in' expr ':' block
+
+    block             → NEWLINE INDENT stmt stmt_seq DEDENT
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Simple Statements //////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    simple_stmt       → 'pass'
+                    | expr
+                    | 'return' return_expr_opt
+                    | assign_stmt
+    return_expr_opt   → expr | ε
+    assign_stmt       → expr assignment_chain
+    assignment_chain  → '=' expr assignment_chain | '=' expr
+
+    ///////////////////////////////////////////////////////////////
+    ////////////////// Expressions ////////////////////////////////
+    ///////////////////////////////////////////////////////////////
+
+    complex_expr      → literal
+                    | ID
+                    | ID '(' argument_seq_opt ')'
+                    | '(' expr ')'
+                    | '[' argument_seq_opt ']'
+
+    argument_seq_opt  → argument_seq | ε
+    argument_seq      → expr argument_tail
+    argument_tail     → ',' expr argument_tail | ε
+
+    expr              → conditional_expr
+
+    conditional_expr  → or_expr ternary_tail
+    ternary_tail      → 'if' or_expr 'else' conditional_expr | ε
+
+    or_expr           → and_expr or_tail
+    or_tail           → 'or' and_expr or_tail | ε
+
+    and_expr          → not_expr and_tail
+    and_tail          → 'and' not_expr and_tail | ε
+
+    not_expr          → 'not' comparison_expr | comparison_expr
+
+    comparison_expr   → additive_expr comparison_tail
+    comparison_tail   → comparison_op additive_expr | ε
+    comparison_op     → '==' | '!=' | '<' | '>' | '<=' | '>=' | 'is'
+
+    additive_expr     → multiplicative_expr add_tail
+    add_tail          → ('+' | '-') multiplicative_expr add_tail | ε
+
+    multiplicative_expr → unary_expr mul_tail
+    mul_tail          → ('*' | '//' | '%') unary_expr mul_tail | ε
+
+    unary_expr        → '-' postfix_expr | postfix_expr
+
+    postfix_expr      → complex_expr index_seq
+    index_seq         → '[' expr ']' index_seq | ε
